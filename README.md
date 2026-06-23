@@ -1,5 +1,9 @@
 # RepoForge
 
+## Overview 
+
+Jumping into a massive, unfamiliar codebase can be overwhelming. RepoForge solves this by transforming local Git repositories into interactive, visual architecture maps. By automatically parsing folder structures, extracting inter-file dependencies, and calculating code complexity metrics, RepoForge provides an intuitive bird's-eye view of your project. Whether you are onboarding a new hire, planning a massive refactor, or untangling legacy code, RepoForge makes system comprehension immediate and actionable.
+
 ## Codebase Analyzer
 
 This  is the Python/FastAPI backend for RepoForge Project.
