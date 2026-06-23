@@ -6,7 +6,7 @@ Jumping into a massive, unfamiliar codebase can be overwhelming. RepoForge solve
 
 ## Codebase Analyzer
 
-This  is the Python/FastAPI backend for RepoForge Project.
+This  is the Python/FastAPI **backend** for RepoForge Project.
 
 ### Tech Stack 
 
