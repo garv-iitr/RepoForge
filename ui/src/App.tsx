@@ -1,7 +1,11 @@
+import Graph from "./graph";
+
 function App() {
   return (
     <>
-      <div>Hello there people</div>
+      <div>
+        <Graph></Graph>
+      </div>
     </>
   );
 }
