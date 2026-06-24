@@ -30,22 +30,27 @@ def init_db():
 def get_file_hash(content: str) -> str:
     return hashlib.sha256(content.encode('utf-8')).hexdigest()
 
-# --- THE REAL AI FUNCTION ---
 def call_ai_api(file_content: str, file_name: str) -> str:
-    """Sends the code to Google Gemini for a plain-English summary."""
     try:
         prompt = f"""
-        You are a senior developer helping a junior developer understand a codebase.
-        Explain what the following file ({file_name}) does in 2 or 3 simple, plain-English sentences.
-        Ignore boilerplate, focus on the core purpose.
-        
+        You are a helpful code explainer. 
+        A developer just opened this file for the first time and needs to instantly understand what it does.
+    
         CODE:
         {file_content}
+        In exactly 2-3 sentences, explain:
+        1. What this file's job is in one line
+        2. How it does it (what it actually does internally)
+        3. Who uses it / when it gets called
+
+        Rules:
+        - Write like you're explaining to a smart non-coder
+        - No jargon, no buzzwords
+        - Do NOT mention the language, syntax, or boilerplate
+        - Start directly with what it does, no preamble
         """
-        
-        # We use the new client.models.generate_content method
         response = client.models.generate_content(
-            model='gemini-1.5-flash',
+            model='gemini-2.5-flash',
             contents=prompt
         )
         return response.text
@@ -76,9 +81,12 @@ def get_summary(file_path: str) -> str:
         conn.close()
         return "[CACHED] " + row[0]
         
-    # Pass both the content AND the file name to give the AI more context
     summary = call_ai_api(content, path.name)
     
+    if summary.startswith("AI Error:"):
+        conn.close()
+        return summary 
+        
     cursor.execute('INSERT INTO summaries (file_hash, summary) VALUES (?, ?)', (file_hash, summary))
     conn.commit()
     conn.close()
