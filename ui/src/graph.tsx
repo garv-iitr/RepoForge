@@ -1,6 +1,7 @@
 import {
   Background,
   Controls,
+  MarkerType,
   MiniMap,
   ReactFlow,
   useEdgesState,
@@ -8,6 +9,7 @@ import {
 } from "@xyflow/react";
 import type { Node, Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { useCallback, useState } from "react";
 
 const sampleNodes: Node[] = [
   {
@@ -28,13 +30,60 @@ const sampleNodes: Node[] = [
 ];
 
 const sampleEdges: Edge[] = [
-  { id: "e-main-db", source: "main.py", target: "database.py" },
-  { id: "e-main-utils", source: "main.py", target: "utils.py" },
+  {
+    id: "e-main-db",
+    source: "main.py",
+    target: "database.py",
+    type: "smoothstep",
+    animated: true,
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      width: 20,
+      height: 20,
+    },
+  },
+  {
+    id: "e-main-utils",
+    source: "main.py",
+    target: "utils.py",
+    type: "smoothstep",
+    animated: true,
+    markerEnd: {
+      type: MarkerType.ArrowClosed,
+      width: 20,
+      height: 20,
+    },
+  },
 ];
 
 function Graph() {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
+  const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+
+  const onNodeClick = useCallback(
+    (_event: React.MouseEvent, clickedNode: Node) => {
+      setSelectedNode(clickedNode);
+      setNodes((nds) =>
+        nds.map((node) => {
+          if (node.id === clickedNode.id) {
+            return {
+              ...node,
+              style: {
+                border: "2px solid #5392f7",
+                boxShadow: "0 0 15px rgba(88, 149, 248, 0.5)",
+              },
+            };
+          }
+          return {
+            ...node,
+            style: { border: "1px solid #1a192b", boxShadow: "none" },
+          };
+        }),
+      );
+    },
+    [setNodes],
+  );
 
   return (
     <>
@@ -52,9 +101,10 @@ function Graph() {
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            onNodeClick={onNodeClick}
             fitView
           >
-            <Background></Background>
+            <Background color="#6a6a6a" bgColor="#363636"></Background>
             <Controls></Controls>
             <MiniMap></MiniMap>
           </ReactFlow>
