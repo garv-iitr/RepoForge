@@ -70,8 +70,7 @@ function Graph() {
             return {
               ...node,
               style: {
-                border: "2px solid #5392f7",
-                boxShadow: "0 0 15px rgba(88, 149, 248, 0.5)",
+                border: "2px solid #dae448",
               },
             };
           }
@@ -84,6 +83,16 @@ function Graph() {
     },
     [setNodes],
   );
+
+  const onPaneClick = useCallback(() => {
+    setSelectedNode(null);
+    setNodes((nds) =>
+      nds.map((node) => ({
+        ...node,
+        style: { border: "1px solid #1a192b", boxShadow: "none" },
+      })),
+    );
+  }, [setNodes]);
 
   return (
     <>
@@ -102,6 +111,7 @@ function Graph() {
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
             onNodeClick={onNodeClick}
+            onPaneClick={onPaneClick}
             fitView
           >
             <Background color="#6a6a6a" bgColor="#363636"></Background>
