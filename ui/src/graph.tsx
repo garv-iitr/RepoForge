@@ -1,60 +1,15 @@
 import {
   Background,
   Controls,
-  MarkerType,
   MiniMap,
   ReactFlow,
   useEdgesState,
   useNodesState,
 } from "@xyflow/react";
-import type { Node, Edge } from "@xyflow/react";
+import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useState } from "react";
-
-const sampleNodes: Node[] = [
-  {
-    id: "main.py",
-    position: { x: 250, y: 50 },
-    data: { label: "main.py", loc: 45, type: "python" },
-  },
-  {
-    id: "database.py",
-    position: { x: 100, y: 200 },
-    data: { label: "database.py", loc: 210, type: "python" },
-  },
-  {
-    id: "utils.py",
-    position: { x: 400, y: 200 },
-    data: { label: "utils.py", loc: 85, type: "python" },
-  },
-];
-
-const sampleEdges: Edge[] = [
-  {
-    id: "e-main-db",
-    source: "main.py",
-    target: "database.py",
-    type: "smoothstep",
-    animated: true,
-    markerEnd: {
-      type: MarkerType.ArrowClosed,
-      width: 20,
-      height: 20,
-    },
-  },
-  {
-    id: "e-main-utils",
-    source: "main.py",
-    target: "utils.py",
-    type: "smoothstep",
-    animated: true,
-    markerEnd: {
-      type: MarkerType.ArrowClosed,
-      width: 20,
-      height: 20,
-    },
-  },
-];
+import { sampleEdges, sampleNodes } from "./dummy";
 
 function Graph() {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
@@ -70,7 +25,8 @@ function Graph() {
             return {
               ...node,
               style: {
-                border: "2px solid #dae448",
+                border: "2px solid #c0ca37",
+                boxShadow: "0 0 10px rgba(213, 232, 72, 0.5)",
               },
             };
           }
