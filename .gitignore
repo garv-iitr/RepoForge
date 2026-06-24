@@ -2,3 +2,9 @@
 .idea/
 __pycache__/
 codebase_analyzer/learning/
+codebase_analyzer/.env
+codebase_analyzer/__pycache__/
+*.pyc
+
+# Local Database Cache
+ai_cache.db
