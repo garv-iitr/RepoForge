@@ -1,4 +1,11 @@
-import { ReactFlow } from "@xyflow/react";
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  useEdgesState,
+  useNodesState,
+} from "@xyflow/react";
 import type { Node, Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 
@@ -26,6 +33,9 @@ const sampleEdges: Edge[] = [
 ];
 
 function Graph() {
+  const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
+
   return (
     <>
       <div
@@ -36,12 +46,18 @@ function Graph() {
           position: "relative",
         }}
       >
-        <div style={{ flexGrow: 1, height: "100%" }}>
+        <div style={{ flexGrow: 1, height: "100%", width: "100%" }}>
           <ReactFlow
-            nodes={sampleNodes}
-            edges={sampleEdges}
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
             fitView
-          ></ReactFlow>
+          >
+            <Background></Background>
+            <Controls></Controls>
+            <MiniMap></MiniMap>
+          </ReactFlow>
         </div>
       </div>
     </>
