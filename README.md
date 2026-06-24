@@ -1,55 +1,26 @@
-# RepoForge
+# 🛠️ RepoForge
 
-## Overview
+Jumping into a massive, unfamiliar codebase can be overwhelming. **RepoForge** solves this by transforming local Git repositories into interactive, visual architecture maps.
 
-Jumping into a massive, unfamiliar codebase can be overwhelming. RepoForge solves this by transforming local Git repositories into interactive, visual architecture maps. By automatically parsing folder structures, extracting inter-file dependencies, and calculating code complexity metrics, RepoForge provides an intuitive bird's-eye view of your project. Whether you are onboarding a new hire, planning a massive refactor, or untangling legacy code, RepoForge makes system comprehension immediate and actionable.
+By automatically parsing folder structures, extracting inter-file dependencies via AST, and utilizing Google Gemini AI to generate plain-English summaries, RepoForge provides an intuitive bird's-eye view of any project.
 
-## Codebase Analyzer
+## 🏗️ Architecture (Monorepo)
 
-This  is the Python/FastAPI **backend** for RepoForge Project.
+This project is separated into two distinct environments to separate concerns between the visual graph rendering and the heavy file-parsing logic.
 
-### Tech Stack
+* **`/ui` (Frontend):** A React application utilizing React Flow to render an infinite, draggable, auto-layout canvas of the codebase.
+* **`/api` (Backend):** A fast Python/FastAPI server that traverses directories, parses dependencies, and caches AI summaries in a local SQLite database.
 
-* **Framework:** FastAPI
-* **Server:** Uvicorn
-* **Language:** Python 3.14.6
-* **AI SDK:** `google-genai` (Google Gemini)
-* **Database:** SQLite (Built-in)
+## 🚀 Getting Started
 
-## 📂 Project Structure
+To run RepoForge locally, you will need to start both the backend server and the frontend development server.
 
-```text
-api/
-├── app/
-│   ├── __init__.py      # Package identifier
-│   ├── main.py          # FastAPI application and routes
-│   ├── scanner.py       # Directory traversal and AST parsing logic
-│   └── ai_handler.py    # Gemini AI integration and SQLite caching
-├── .env                 # Environment variables (DO NOT COMMIT)
-├── .gitignore           # Ignored files
-├── requirements.txt     # Python dependencies
-└── README.md            # You are here!
-```
+Please refer to the specific documentation in each folder for setup instructions:
 
-### Setup and Installation
+1. **[Backend Setup Instructions](./api/README.md)**
+2. **[Frontend Setup Instructions](./ui/README.md)**
 
-Follow these steps to run the backend server on your local machine.
+## 🤝 The Team
 
-**1. Create a Virtual Environment**
-Open your terminal inside the project folder and run:
-`python -m venv venv`
-
-**2. Activate the Virtual Environment**
-
-* **Windows:** `venv\Scripts\activate`
-* **Mac/Linux:** `source venv/bin/activate`
-
-**3. Install Dependencies**
-`pip install -r requirements.txt`
-
-### Running the server
-
-Start the local server with hot-reloading enabled:
-`uvicorn main:app --reload`
-
-The server will be available at: `http://127.0.0.1:8000`
+* **Garv** - Backend Engine & AI Integration
+* **Shasak** - Frontend Visualization & React Flow
