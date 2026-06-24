@@ -1,10 +1,12 @@
 .venv/
 .idea/
+
 __pycache__/
+*.pyc
+
 codebase_analyzer/learning/
 codebase_analyzer/.env
 codebase_analyzer/__pycache__/
-*.pyc
+codebase_analyzer/ai_cache.db
 
-# Local Database Cache
-ai_cache.db
+
