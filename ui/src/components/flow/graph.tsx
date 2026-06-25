@@ -11,7 +11,11 @@ import "@xyflow/react/dist/style.css";
 import { useCallback, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
 
-function Graph() {
+type GraphProps = {
+  repoPath: string;
+};
+
+function Graph({ repoPath }: GraphProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
