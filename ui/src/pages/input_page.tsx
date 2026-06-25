@@ -1,7 +1,18 @@
+import { useState } from "react";
 import Button from "../components/custom/button";
 import TextField from "../components/custom/textfield";
 
-function InputPage() {
+type InputPageProps = {
+  onScan: (path: string) => void;
+};
+
+function InputPage({ onScan }: InputPageProps) {
+  const [repoPath, setRepoPath] = useState("");
+  const handleScan = () => {
+    if (repoPath.trim() === "") return;
+    onScan(repoPath);
+  };
+
   return (
     <div
       style={{
@@ -41,8 +52,15 @@ function InputPage() {
         >
           Enter the absolute path to your local repository to generate the map.
         </p>
-        <TextField></TextField>
-        <Button>Analyze Codebase</Button>
+        <TextField
+          placeholder="e.g., C:\Projects\my-app"
+          value={repoPath}
+          onChange={(e) => setRepoPath(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter"}
+        ></TextField>
+        <Button onClick={handleScan} disabled={repoPath.trim() == null}>
+          Analyze Codebase
+        </Button>
       </div>
     </div>
   );
