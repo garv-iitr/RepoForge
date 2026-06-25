@@ -1,9 +1,11 @@
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+
 from pydantic import BaseModel
 
-from app.parser import scan_directory
-from app.summarizer import get_summary
+from pathlib import Path
+
+from app import chaanbin, get_summary
 
 app = FastAPI()
 
@@ -22,15 +24,25 @@ class SummaryRequest(BaseModel):
     file_path: str
 
 @app.get("/")
-def gdsc():
+
+def universe():
     return {"status": "success", "message": "RepoForge API is running!"}
 
-@app.post("/api/graph")
-def get_architecture_graph(request: ScanRequest):
-    graph_data = scan_directory(request.directory_path)
-    return graph_data
+def fake(path_str: str) -> Path:
+    given = Path(path_str).resolve()
+    if not given.exists():
+        raise HTTPException(status_code=404, detail="Directory not found.")
+    if not given.is_dir():
+        raise HTTPException(status_code=400, detail="Path is not a directory.")      
+    return given
+
+@app.get("/api/graph")
+def birth(place: str):
+    real = fake(place)
+    body = chaanbin(str(real))
+    return body
 
 @app.post("/api/summary")
-def get_file_summary(request: SummaryRequest):
+def prospectus(request: SummaryRequest):
     summary = get_summary(request.file_path)
     return {"summary": summary}
