@@ -1,4 +1,5 @@
 import Button from "../components/custom/button";
+import TextField from "../components/custom/textfield";
 
 function InputPage() {
   return (
@@ -40,7 +41,7 @@ function InputPage() {
         >
           Enter the absolute path to your local repository to generate the map.
         </p>
-
+        <TextField></TextField>
         <Button>Analyze Codebase</Button>
       </div>
     </div>
