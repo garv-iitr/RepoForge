@@ -9,7 +9,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], 
+    allow_origins=["http://localhost:5173"], 
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -20,6 +20,10 @@ class ScanRequest(BaseModel):
 
 class SummaryRequest(BaseModel):
     file_path: str
+
+@app.get("/")
+def health_check():
+    return {"status": "success", "message": "RepoForge API is running!"}
 
 @app.post("/api/graph")
 def get_architecture_graph(request: ScanRequest):
