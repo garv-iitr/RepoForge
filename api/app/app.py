@@ -2,8 +2,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.scanner import scan_directory
-from app.ai_handler import get_summary
+from api.app.parser import scan_directory
+from api.app.summarizer import get_summary
 
 app = FastAPI()
 
