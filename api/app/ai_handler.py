@@ -2,15 +2,11 @@ import sqlite3
 import hashlib
 import os
 from pathlib import Path
-
-# --- NEW IMPORTS FOR AI ---
 from google import genai
 from dotenv import load_dotenv
 
-# Load the secret API key from the .env file
 load_dotenv()
 
-# Initialize the new GenAI client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 DB_PATH = "ai_cache.db"
