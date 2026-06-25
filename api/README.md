@@ -17,34 +17,84 @@ This  is the Python/FastAPI **backend** for RepoForge Project.
 api/
 ├── app/
 │   ├── __init__.py      
-│   ├── main.py          
-│   ├── scanner.py       
-│   └── ai_handler.py    
+│   ├── app.py          
+│   ├── parser.py       
+│   └── summarizer.py    
 ├── .env                 
 ├── .gitignore           
 ├── requirements.txt     
 └── README.md            
 ```
 
-## Setup and Installation
+## Setup
 
-Follow these steps to run the backend server on your local machine.
+1. Open terminal in the `/api` directory.
 
-1. **Create a Virtual Environment**
+2. **Create a Virtual Environment**
 Open your terminal inside the project folder and run:
 `python -m venv venv`
 
-2. **Activate the Virtual Environment**
+3. **Activate the Virtual Environment**
 
    * *Windows:* `venv\Scripts\activate`
    * *Mac/Linux:* `source venv/bin/activate`
 
-3. **Install Dependencies**
+4. **Install Dependencies**
 `pip install -r requirements.txt`
 
 ## Running the server
 
 Start the local server with hot-reloading enabled:
-`uvicorn main:app --reload`
+`uvicorn app.app:app --reload`
 
 The server will be available at: `http://127.0.0.1:8000`
+
+## Environment Variables
+
+This project requires a `.env` file in the root of the `/api` directory.
+
+Create a `.env` file and add the following:
+
+```env
+GEMINI_API_KEY="your_google_ai_studio_key_here"
+```
+
+*(Note: A `.env.example` file is provided in the repository for quick setup).*
+
+## API Reference
+
+### 1. Generate Architecture Map
+
+Scans a local repository and returns the nodes and edges required for React Flow.
+
+* **Endpoint:** `GET /api/graph`
+* **Query Parameters:**
+  * `place` (string, required): The absolute path to the local repository.
+* **Example Request:** `GET http://localhost:8000/api/graph?place=C:/projects/RepoForge`
+* **Example Response (200 OK):**
+  
+  ```json
+  {
+    "nodes": [
+      {"id": "app/app.py", "position": {"x": 0, "y": 0}, "data": {"label": "app.py", "loc": 45}}
+    ],
+    "edges": [
+      {"id": "e-app.py-parser.py", "source": "app/app.py", "target": "app/parser.py"}
+    ]
+  }
+  ```
+
+### 2. Generate File Summary (AI)
+
+Uses Google Gemini to explain the purpose of a specific file.
+
+* **Endpoint:** `POST /api/summary`
+* **Body:** `{"file_path": "string"}`
+* **Example Response (200 OK):**
+
+  ```json
+  {
+    "summary": "This file acts as the main FastApi router. It handles CORS middleware and directs traffic to the parser engine."
+  }
+  ```
+  
