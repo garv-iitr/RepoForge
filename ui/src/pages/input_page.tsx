@@ -1,3 +1,5 @@
+import Button from "../components/custom/button";
+
 function InputPage() {
   return (
     <div
@@ -38,6 +40,8 @@ function InputPage() {
         >
           Enter the absolute path to your local repository to generate the map.
         </p>
+
+        <Button>Analyze Codebase</Button>
       </div>
     </div>
   );
