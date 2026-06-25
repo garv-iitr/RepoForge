@@ -9,7 +9,7 @@ import {
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useState } from "react";
-import { sampleEdges, sampleNodes } from "./dummy";
+import { sampleEdges, sampleNodes } from "../../utils/dummy";
 
 function Graph() {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);

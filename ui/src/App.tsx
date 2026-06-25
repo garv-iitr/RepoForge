@@ -1,4 +1,4 @@
-import InputPage from "./input_page";
+import InputPage from "./pages/input_page";
 
 function App() {
   return (
