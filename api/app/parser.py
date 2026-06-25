@@ -1,30 +1,19 @@
 import ast
 from pathlib import Path
 
-IGNORE_DIRS = {".git", "venv", "__pycache__", "node_modules", ".idea"}
 def parse_gitignore(root_dir: Path) -> set:
     gitignore_path = root_dir / ".gitignore"
     ignored = {".git", "venv", ".venv", "__pycache__", "node_modules"}
     
     if gitignore_path.exists() and gitignore_path.is_file():
         try:
-            # CHALLENGE 2: Open the file safely
             with open(gitignore_path, "r", encoding="utf-8") as f:
                 for line in f:
-                    # CHALLENGE 3: Clean the line
                     clean_line = line.strip()
-                    
-                    # Ignore empty lines and comments
                     if clean_line and not clean_line.startswith("#"):
-                        # Remove trailing slashes (e.g., turns 'build/' into 'build')
-                        # so it perfectly matches our Path.parts logic later.
                         clean_line = clean_line.rstrip("/")
-                        
-                        # Add to our ignore set
                         ignored.add(clean_line)
         except Exception:
-            # If the file is locked or unreadable, safely ignore the error 
-            # and just return our default set.
             pass
 
     return ignored
