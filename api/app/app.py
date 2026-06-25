@@ -22,7 +22,7 @@ class SummaryRequest(BaseModel):
     file_path: str
 
 @app.get("/")
-def health_check():
+def gdsc():
     return {"status": "success", "message": "RepoForge API is running!"}
 
 @app.post("/api/graph")
