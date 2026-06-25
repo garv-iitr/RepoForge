@@ -1,10 +1,10 @@
-import Graph from "./graph";
+import InputPage from "./input_page";
 
 function App() {
   return (
     <>
       <div>
-        <Graph></Graph>
+        <InputPage></InputPage>
       </div>
     </>
   );
