@@ -22,6 +22,7 @@ function Graph({ repoPath }: GraphProps) {
   const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   useEffect(() => {
     const fetchGraphData = async () => {
@@ -36,11 +37,7 @@ function Graph({ repoPath }: GraphProps) {
           body: JSON.stringify({ directory_path: repoPath }),
         });
         if (!response.ok) {
-          const errorData = await response.text();
-          console.error("FASTAPI EXACT ERROR:", errorData); // This will print the exact issue
-          throw new Error(
-            `Server rejected request with status: ${response.status}`,
-          );
+          throw new Error(`Server rejected request with`);
         }
         const data = await response.json();
         const formattedNodes = data.nodes.map((node: any) => ({
@@ -70,6 +67,7 @@ function Graph({ repoPath }: GraphProps) {
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, clickedNode: Node) => {
       setSelectedNode(clickedNode);
+      setIsSidebarOpen(true);
       setNodes((nds) =>
         nds.map((node) => {
           if (node.id === clickedNode.id) {
@@ -93,6 +91,7 @@ function Graph({ repoPath }: GraphProps) {
 
   const onPaneClick = useCallback(() => {
     setSelectedNode(null);
+    setIsSidebarOpen(false);
     setNodes((nds) =>
       nds.map((node) => ({
         ...node,
@@ -131,7 +130,7 @@ function Graph({ repoPath }: GraphProps) {
           position: "relative",
         }}
       >
-        {selectedNode && <FileSidebar />}
+        {isSidebarOpen && selectedNode && <FileSidebar node={selectedNode} />}
         <div style={{ flexGrow: 1, height: "100%", width: "100%" }}>
           <ReactFlow
             nodes={nodes}
