@@ -1,2 +1,2 @@
-from .parser import chaanbin
-from .summarizer import get_summary
+from .senses import chaanbin
+from .thalamus import get_summary
