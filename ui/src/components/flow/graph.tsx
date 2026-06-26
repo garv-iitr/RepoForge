@@ -9,7 +9,7 @@ import {
 } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
 import FileSidebar from "./sidebar";
 
@@ -23,6 +23,9 @@ function Graph({ repoPath }: GraphProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const displayNodeRef = useRef<Node | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  if (selectedNode) displayNodeRef.current = selectedNode;
 
   useEffect(() => {
     const fetchGraphData = async () => {
@@ -92,6 +95,10 @@ function Graph({ repoPath }: GraphProps) {
   const onPaneClick = useCallback(() => {
     setSelectedNode(null);
     setIsSidebarOpen(false);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      displayNodeRef.current = null;
+    }, 400);
     setNodes((nds) =>
       nds.map((node) => ({
         ...node,
@@ -130,7 +137,19 @@ function Graph({ repoPath }: GraphProps) {
           position: "relative",
         }}
       >
-        {isSidebarOpen && selectedNode && <FileSidebar node={selectedNode} />}
+        <div
+          style={{
+            width: isSidebarOpen ? "520px" : "0px",
+            transition: "width 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+            overflow: "hidden",
+            position: "relative",
+            zIndex: 10,
+          }}
+        >
+          {displayNodeRef.current && (
+            <FileSidebar node={displayNodeRef.current} />
+          )}
+        </div>
         <div style={{ flexGrow: 1, height: "100%", width: "100%" }}>
           <ReactFlow
             nodes={nodes}

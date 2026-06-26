@@ -16,9 +16,11 @@ function FileSidebar({ node }: FileSidebarProps) {
         flexDirection: "column",
         gap: "24px",
         color: "white",
-        boxShadow: "4px 0 15px rgba(0,0,0,0.3)",
+        boxShadow: "10px 0 30px rgba(0,0,0,0.3)",
         overflowY: "auto",
-        zIndex: 10,
+        zIndex: 50,
+        transition: "transform 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+        transform: "translateX(0)",
       }}
     >
       <div>
