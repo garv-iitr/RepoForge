@@ -1,3 +1,11 @@
+"""
+AI Summarization 
+
+This part of api sends the files to Google Gemini via API for summarizing the file,
+It uses SQlLite to check whether the file summary is already cached in memory.
+We currently have put limits upto 5 mB of file so to prevent massive API tokens usage in Gemini
+"""
+
 import sqlite3
 import hashlib
 import os
@@ -10,6 +18,9 @@ load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
 
 DB_PATH = "ai_cache.db"
+
+SUPPORTED_EXTS = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".cpp", ".c", ".h", ".md", ".txt"}
+MAX_FILE_SIZE_BYTES = 5* 1024 *1024  
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
@@ -30,10 +41,11 @@ def call_ai_api(file_content: str, file_name: str) -> str:
     try:
         prompt = f"""
         You are a helpful code explainer. 
-        A developer just opened this file for the first time and needs to instantly understand what it does.
+        A developer just opened the file '{file_name}' for the first time and needs to instantly understand what it does.
     
         CODE:
         {file_content}
+
         In exactly 2-3 sentences, explain:
         1. What this file's job is in one line
         2. How it does it (what it actually does internally)
@@ -45,11 +57,13 @@ def call_ai_api(file_content: str, file_name: str) -> str:
         - Do NOT mention the language, syntax, or boilerplate
         - Start directly with what it does, no preamble
         """
+        
         response = client.models.generate_content(
             model='gemini-2.5-flash',
             contents=prompt
         )
         return response.text
+        
     except Exception as e:
         return f"AI Error: {str(e)}"
 
@@ -59,6 +73,12 @@ def get_summary(file_path: str) -> str:
     
     if not path.exists() or not path.is_file():
         return "Error: File not found."
+        
+    if path.suffix not in SUPPORTED_EXTS:
+        return f" AI skipped: '{path.suffix}' files are not supported for summarization."
+        
+    if path.stat().st_size > MAX_FILE_SIZE_BYTES:
+        return "AI skipped: File is too large. We restrict summaries to files under 50KB to save API quota."
         
     try:
         with open(path, 'r', encoding='utf-8') as f:
@@ -75,7 +95,7 @@ def get_summary(file_path: str) -> str:
     
     if row:
         conn.close()
-        return "[CACHED] " + row[0]
+        return "[Cached] " + row[0]
         
     summary = call_ai_api(content, path.name)
     
@@ -87,4 +107,4 @@ def get_summary(file_path: str) -> str:
     conn.commit()
     conn.close()
     
-    return "[NEW] " + summary
+    return "[New] " + summary
