@@ -7,11 +7,38 @@ import {
   useEdgesState,
   useNodesState,
 } from "@xyflow/react";
-import type { Node } from "@xyflow/react";
+import type { Edge, Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
 import FileSidebar from "./sidebar";
+import dagre from "@dagrejs/dagre";
+
+const NODE_WIDTH = 172;
+const NODE_HEIGHT = 36;
+
+function applyDagreLayout(nodes: Node[], edges: Edge[]) {
+  const g = new dagre.graphlib.Graph();
+  g.setDefaultEdgeLabel(() => ({}));
+  g.setGraph({ rankdir: "TB", nodesep: 80, ranksep: 100 });
+
+  nodes.forEach((node) => {
+    g.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
+  });
+  edges.forEach((edge) => {
+    g.setEdge(edge.source, edge.target);
+  });
+
+  dagre.layout(g);
+
+  return nodes.map((node) => {
+    const { x, y } = g.node(node.id);
+    return {
+      ...node,
+      position: { x: x - NODE_WIDTH / 2, y: y - NODE_HEIGHT / 2 },
+    };
+  });
+}
 
 type GraphProps = {
   repoPath: string;
@@ -45,17 +72,20 @@ function Graph({ repoPath }: GraphProps) {
         const data = await response.json();
         const formattedNodes = data.nodes.map((node: any) => ({
           ...node,
+          position: { x: 0, y: 0 },
         }));
 
         const formattedEdges = data.edges.map((edge: any) => ({
-          ...edge,
+          id: edge.id ?? `${edge.source}-${edge.target}`,
+          source: edge.source,
+          target: edge.target,
           type: "smoothstep",
           animated: true,
           markerEnd: { type: MarkerType.ArrowClosed, width: 20, height: 20 },
         }));
 
-        setNodes(formattedNodes);
         setEdges(formattedEdges);
+        setNodes(applyDagreLayout(formattedNodes, formattedEdges));
       } catch (error) {
         console.error("API Error:", error);
         alert("Failed to scan directory. Check console for details.");
