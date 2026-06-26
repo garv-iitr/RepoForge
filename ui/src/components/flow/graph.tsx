@@ -11,6 +11,7 @@ import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useCallback, useEffect, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
+import FileSidebar from "./sidebar";
 
 type GraphProps = {
   repoPath: string;
@@ -130,6 +131,7 @@ function Graph({ repoPath }: GraphProps) {
           position: "relative",
         }}
       >
+        {selectedNode && <FileSidebar />}
         <div style={{ flexGrow: 1, height: "100%", width: "100%" }}>
           <ReactFlow
             nodes={nodes}
