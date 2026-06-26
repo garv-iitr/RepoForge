@@ -13,13 +13,14 @@ REGEX_PATTERNS = {
     "js_ts_import": r"import\s+.*?\s+from\s+['\"]([^'\"]+)['\"]",
     "js_ts_require": r"require\(['\"]([^'\"]+)['\"]\)",
     "java_import": r"import\s+([\w\.]+);",
-    "cpp_include": r'#include\s*[<"]([^>"]+)[>"]'
+    "cpp_include": r'#include\s*[<"]([^>"]+)[>"]',
 }
+
 
 def parse_gitignore(root_dir: Path) -> set:
     gitignore_path = root_dir / ".gitignore"
     ignored = {".git", "venv", ".venv", "__pycache__", "node_modules", "build", "dist"}
-    
+
     if gitignore_path.exists() and gitignore_path.is_file():
         try:
             with open(gitignore_path, "r", encoding="utf-8") as f:
@@ -32,16 +33,18 @@ def parse_gitignore(root_dir: Path) -> set:
             pass
     return ignored
 
+
 def count_loc(file_path: Path) -> int:
     loc = 0
     try:
         with open(file_path, "r", encoding="utf-8") as f:
             for line in f:
-                if line.strip(): 
+                if line.strip():
                     loc += 1
     except Exception:
         return 0
     return loc
+
 
 def extract_dependencies(file_path: Path) -> set:
     imports = set()
@@ -56,11 +59,11 @@ def extract_dependencies(file_path: Path) -> set:
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Import):
                         for alias in node.names:
-                            imports.add(alias.name.split('.')[0])
+                            imports.add(alias.name.split(".")[0])
                     elif isinstance(node, ast.ImportFrom):
                         if node.module:
-                            imports.add(node.module.split('.')[0])
-            
+                            imports.add(node.module.split(".")[0])
+
             elif ext in {".js", ".jsx", ".ts", ".tsx"}:
                 for match in re.findall(REGEX_PATTERNS["js_ts_import"], content):
                     imports.add(match)
@@ -76,18 +79,19 @@ def extract_dependencies(file_path: Path) -> set:
                     imports.add(match)
 
     except Exception:
-        pass 
+        pass
 
     cleaned_imports = set()
     for imp in imports:
-        base_name = imp.split('/')[-1].split('.')[0]
+        base_name = imp.split("/")[-1].split(".")[0]
         cleaned_imports.add(base_name)
 
     return cleaned_imports
 
+
 def chaanbin(project_path: str):
     root_dir = Path(project_path).resolve()
-    
+
     if not root_dir.exists() or not root_dir.is_dir():
         return {"nodes": [], "edges": []}
 
@@ -103,35 +107,39 @@ def chaanbin(project_path: str):
             continue
         if any(part in ignore_set for part in file_path.parts):
             continue
-        
+
         loc = count_loc(file_path)
         deps = extract_dependencies(file_path)
-        
+
         node_id = str(file_path)
-        nodes.append({
-            "id": node_id,
-            "position": {"x": 0, "y": 0},   
-            "data": {
-                "label": file_path.name,
-                "loc": loc,
-                "dependencies": list(deps) 
+        nodes.append(
+            {
+                "id": node_id,
+                "position": {"x": 0, "y": 0},
+                "data": {
+                    "label": file_path.name,
+                    "loc": loc,
+                    "dependencies": list(deps),
+                },
             }
-        })
+        )
         file_paths.append(file_path)
 
     for source_file in file_paths:
         source_id = str(source_file)
         source_deps = extract_dependencies(source_file)
-        
+
         for dep in source_deps:
             for target_file in file_paths:
                 target_id = str(target_file)
-                
-                if target_file.stem == dep and source_id != target_id: 
-                    edges.append({
-                        "id": f"e-{source_id}-{target_id}",
-                        "source": source_id,
-                        "target": target_id
-                    })
+
+                if target_file.stem == dep and source_id != target_id:
+                    edges.append(
+                        {
+                            "id": f"e-{source_id}-{target_id}",
+                            "source": source_id,
+                            "target": target_id,
+                        }
+                    )
 
     return {"nodes": nodes, "edges": edges}

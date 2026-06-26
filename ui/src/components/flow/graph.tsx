@@ -1,6 +1,7 @@
 import {
   Background,
   Controls,
+  MarkerType,
   MiniMap,
   ReactFlow,
   useEdgesState,
@@ -8,7 +9,7 @@ import {
 } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
 
 type GraphProps = {
@@ -18,7 +19,52 @@ type GraphProps = {
 function Graph({ repoPath }: GraphProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
+  const [isLoading, setIsLoading] = useState(true);
   const [selectedNode, setSelectedNode] = useState<Node | null>(null);
+
+  useEffect(() => {
+    const fetchGraphData = async () => {
+      try {
+        console.log("Fetching graph for:", repoPath);
+
+        const response = await fetch("http://localhost:8000/api/graph", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ directory_path: repoPath }),
+        });
+        if (!response.ok) {
+          const errorData = await response.text();
+          console.error("FASTAPI EXACT ERROR:", errorData); // This will print the exact issue
+          throw new Error(
+            `Server rejected request with status: ${response.status}`,
+          );
+        }
+        const data = await response.json();
+        const formattedNodes = data.nodes.map((node: any) => ({
+          ...node,
+        }));
+
+        const formattedEdges = data.edges.map((edge: any) => ({
+          ...edge,
+          type: "smoothstep",
+          animated: true,
+          markerEnd: { type: MarkerType.ArrowClosed, width: 20, height: 20 },
+        }));
+
+        setNodes(formattedNodes);
+        setEdges(formattedEdges);
+      } catch (error) {
+        console.error("API Error:", error);
+        alert("Failed to scan directory. Check console for details.");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchGraphData();
+  }, [repoPath, setNodes, setEdges]);
 
   const onNodeClick = useCallback(
     (_event: React.MouseEvent, clickedNode: Node) => {
@@ -53,6 +99,26 @@ function Graph({ repoPath }: GraphProps) {
       })),
     );
   }, [setNodes]);
+
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          width: "100vw",
+          height: "100vh",
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          backgroundColor: "#242424",
+          color: "#c0ca37",
+          fontFamily: "sans-serif",
+          fontSize: "20px",
+        }}
+      >
+        Scanning Codebase...(This may take a minute)
+      </div>
+    );
+  }
 
   return (
     <>
