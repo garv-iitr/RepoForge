@@ -56,7 +56,7 @@ function InputPage({ onScan }: InputPageProps) {
           placeholder="e.g., C:\Projects\my-app"
           value={repoPath}
           onChange={(e) => setRepoPath(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter"}
+          onKeyDown={(e) => e.key === "Enter" && handleScan()}
         ></TextField>
         <Button onClick={handleScan} disabled={!repoPath.trim()}>
           Analyze Codebase
