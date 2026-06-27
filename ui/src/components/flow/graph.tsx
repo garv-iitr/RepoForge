@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
 import FileSidebar from "./sidebar";
 import dagre from "@dagrejs/dagre";
+import { fetchRepoGraph } from "../../services/api";
 
 const NODE_WIDTH = 172;
 const NODE_HEIGHT = 36;
@@ -57,19 +58,8 @@ function Graph({ repoPath }: GraphProps) {
   useEffect(() => {
     const fetchGraphData = async () => {
       try {
-        console.log("Fetching graph for:", repoPath);
-
-        const response = await fetch("http://localhost:8000/api/graph", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({ directory_path: repoPath }),
-        });
-        if (!response.ok) {
-          throw new Error(`Server rejected request with`);
-        }
-        const data = await response.json();
+        console.log("I should be getting graph for ", repoPath);
+        const data = await fetchRepoGraph(repoPath);
         const formattedNodes = data.nodes.map((node: any) => ({
           ...node,
           position: { x: 0, y: 0 },
@@ -88,7 +78,9 @@ function Graph({ repoPath }: GraphProps) {
         setNodes(applyDagreLayout(formattedNodes, formattedEdges));
       } catch (error) {
         console.error("API Error:", error);
-        alert("Failed to scan directory. Check console for details.");
+        alert(
+          "Directory scan failed. Check console from dev tools for details.",
+        );
       } finally {
         setIsLoading(false);
       }
