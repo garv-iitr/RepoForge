@@ -33,7 +33,7 @@ function FileSidebar({ node }: FileSidebarProps) {
         setIsCached(data.cached);
       } catch (error) {
         console.error("API Error:", error);
-        alert("Failed to scan directory. Check console for details.");
+        alert("Failed to fetch ai summary. Check console for details.");
       } finally {
         setIsAiLoading(false);
       }

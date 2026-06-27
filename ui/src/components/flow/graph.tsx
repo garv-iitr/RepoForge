@@ -9,11 +9,12 @@ import {
 } from "@xyflow/react";
 import type { Node } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { sampleEdges, sampleNodes } from "../../utils/dummy";
 import FileSidebar from "./sidebar";
 import { fetchRepoGraph } from "../../services/api";
 import { applyDagreLayout } from "../../utils/layout";
+import CustomNode from "../custom/node";
 
 type GraphProps = {
   repoPath: string;
@@ -28,6 +29,7 @@ function Graph({ repoPath }: GraphProps) {
   const displayNodeRef = useRef<Node | null>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   if (selectedNode) displayNodeRef.current = selectedNode;
+  const nodeTypes = useMemo(() => ({ custom: CustomNode }), []);
 
   useEffect(() => {
     const fetchGraphData = async () => {
@@ -36,6 +38,7 @@ function Graph({ repoPath }: GraphProps) {
         const data = await fetchRepoGraph(repoPath);
         const formattedNodes = data.nodes.map((node: any) => ({
           ...node,
+          type: "custom",
           position: { x: 0, y: 0 },
         }));
 
@@ -67,25 +70,8 @@ function Graph({ repoPath }: GraphProps) {
     (_event: React.MouseEvent, clickedNode: Node) => {
       setSelectedNode(clickedNode);
       setIsSidebarOpen(true);
-      setNodes((nds) =>
-        nds.map((node) => {
-          if (node.id === clickedNode.id) {
-            return {
-              ...node,
-              style: {
-                border: "2px solid #c0ca37",
-                boxShadow: "0 0 10px rgba(213, 232, 72, 0.5)",
-              },
-            };
-          }
-          return {
-            ...node,
-            style: { border: "1px solid #1a192b", boxShadow: "none" },
-          };
-        }),
-      );
     },
-    [setNodes],
+    [],
   );
 
   const onPaneClick = useCallback(() => {
@@ -95,13 +81,7 @@ function Graph({ repoPath }: GraphProps) {
     closeTimerRef.current = setTimeout(() => {
       displayNodeRef.current = null;
     }, 400);
-    setNodes((nds) =>
-      nds.map((node) => ({
-        ...node,
-        style: { border: "1px solid #1a192b", boxShadow: "none" },
-      })),
-    );
-  }, [setNodes]);
+  }, []);
 
   if (isLoading) {
     return (
@@ -152,6 +132,7 @@ function Graph({ repoPath }: GraphProps) {
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            nodeTypes={nodeTypes}
             onNodeClick={onNodeClick}
             onPaneClick={onPaneClick}
             fitView
