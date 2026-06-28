@@ -1,5 +1,6 @@
 import type { Node } from "@xyflow/react";
 import { useEffect, useState } from "react";
+import { fetchFileSummary } from "../../services/api";
 type FileSidebarProps = {
   node: Node;
 };
@@ -15,20 +16,7 @@ function FileSidebar({ node }: FileSidebarProps) {
       setSummary(null);
       setIsCached(false);
       try {
-        const response = await fetch("http://localhost:8000/api/summary", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ file_path: node.id }),
-        });
-
-        if (!response.ok) throw new Error("Failed to fetch summary");
-
-        const data = await response.json();
-
-        if (data.error) {
-          throw new Error(data.error);
-        }
-
+        const data = await fetchFileSummary(node.id);
         setSummary(data.summary);
         setIsCached(data.cached);
       } catch (error) {
