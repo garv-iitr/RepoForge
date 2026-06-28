@@ -15,12 +15,14 @@ import FileSidebar from "./sidebar";
 import { fetchRepoGraph } from "../../services/api";
 import { applyDagreLayout } from "../../utils/layout";
 import CustomNode from "../custom/node";
+import BackButton from "../custom/button2";
 
 type GraphProps = {
   repoPath: string;
+  onBack: () => void;
 };
 
-function Graph({ repoPath }: GraphProps) {
+function Graph({ repoPath, onBack }: GraphProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
   const [isLoading, setIsLoading] = useState(true);
@@ -113,6 +115,23 @@ function Graph({ repoPath }: GraphProps) {
           position: "relative",
         }}
       >
+        {!isSidebarOpen && (
+          <BackButton
+            onClick={onBack}
+            style={{
+              position: "absolute",
+              top: "20px",
+              left: "20px",
+              zIndex: 50,
+              backgroundColor: "#2a2a2a",
+              color: "white",
+              border: "1px solid #444",
+              borderRadius: "4px",
+            }}
+          >
+            ← Back
+          </BackButton>
+        )}
         <div
           style={{
             width: isSidebarOpen ? "520px" : "0px",
