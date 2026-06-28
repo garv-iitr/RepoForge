@@ -16,20 +16,30 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from dotenv import load_dotenv
-from google import genai
+from groq import Groq
 
 load_dotenv()
 
-client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 DB_PATH = "memories.db"
 
-MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024 
+MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
 
 SUPPORTED_EXTS = {
-    ".py", ".js", ".jsx", ".ts", ".tsx",
-    ".java", ".cpp", ".c", ".h", ".md", ".txt",
+    ".py",
+    ".js",
+    ".jsx",
+    ".ts",
+    ".tsx",
+    ".java",
+    ".cpp",
+    ".c",
+    ".h",
+    ".md",
+    ".txt",
 }
+
 
 def init_db() -> None:
     with db() as conn:
@@ -55,11 +65,12 @@ def db():
     finally:
         conn.close()
 
+
 def hash(content: str) -> str:
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
-def call_gemini(content: str, filename: str) -> str:
+def call_groq(content: str, filename: str) -> str:
     prompt = (
         f"You are a code explainer inside a developer tool.\n"
         f"File: '{filename}'\n\n"
@@ -68,11 +79,12 @@ def call_gemini(content: str, filename: str) -> str:
         "and when it is called. Write for a developer who is new to this "
         "codebase. No preamble, no jargon."
     )
-    response = client.models.generate_content(
-        model="gemini-3.5-flash",
-        contents=prompt,
+    response = client.chat.completions.create(
+        messages=[{"role": "user", "content": prompt}],
+        model="llama-3.1-8b-instant",
+        temperature=0.3,
     )
-    return response.text
+    return response.choices[0].message.content
 
 
 def get_summary(file_path: str) -> dict:
@@ -82,7 +94,11 @@ def get_summary(file_path: str) -> dict:
         return {"summary": None, "cached": False, "error": "File not found"}
 
     if path.suffix not in SUPPORTED_EXTS:
-        return {"summary": None, "cached": False, "error": f"Unsupported type: {path.suffix}"}
+        return {
+            "summary": None,
+            "cached": False,
+            "error": f"Unsupported type: {path.suffix}",
+        }
 
     if path.stat().st_size > MAX_FILE_SIZE_BYTES:
         return {"summary": None, "cached": False, "error": "File exceeds 5 MB limit"}
@@ -103,7 +119,7 @@ def get_summary(file_path: str) -> dict:
         return {"summary": row["summary"], "cached": True, "error": None}
 
     try:
-        summary = call_gemini(content, path.name)
+        summary = call_groq(content, path.name)
     except Exception as exc:
         return {"summary": None, "cached": False, "error": f"Gemini error: {exc}"}
 
