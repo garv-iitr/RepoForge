@@ -4,9 +4,10 @@ import TextField from "../components/custom/textfield";
 
 type InputPageProps = {
   onScan: (path: string) => void;
+  error?: string | null;
 };
 
-function InputPage({ onScan }: InputPageProps) {
+function InputPage({ onScan, error }: InputPageProps) {
   const [repoPath, setRepoPath] = useState("");
   const handleScan = () => {
     if (repoPath.trim() === "") return;
@@ -61,6 +62,22 @@ function InputPage({ onScan }: InputPageProps) {
         <Button onClick={handleScan} disabled={!repoPath.trim()}>
           Analyze Codebase
         </Button>
+        {error && (
+          <div
+            style={{
+              backgroundColor: "rgba(255, 85, 85, 0.1)",
+              border: "1px solid #d87171",
+              color: "#ff5555",
+              padding: "12px 16px",
+              borderRadius: "6px",
+              marginBottom: "20px",
+              fontFamily: "sans-serif",
+              fontSize: "14px",
+            }}
+          >
+            {error}
+          </div>
+        )}
       </div>
     </div>
   );

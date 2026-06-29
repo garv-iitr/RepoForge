@@ -20,9 +20,10 @@ import BackButton from "../custom/button2";
 type GraphProps = {
   repoPath: string;
   onBack: () => void;
+  onError: (errorMessage: string) => void;
 };
 
-function Graph({ repoPath, onBack }: GraphProps) {
+function Graph({ repoPath, onBack, onError }: GraphProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState(sampleNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(sampleEdges);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,8 +58,8 @@ function Graph({ repoPath, onBack }: GraphProps) {
         setNodes(applyDagreLayout(formattedNodes, formattedEdges));
       } catch (error) {
         console.error("API Error:", error);
-        alert(
-          "Directory scan failed. Check console from dev tools for details.",
+        onError(
+          "Directory scan failed. Double-check the absolute path and try again.",
         );
       } finally {
         setIsLoading(false);
