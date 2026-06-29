@@ -16,6 +16,7 @@ import { fetchRepoGraph } from "../../services/api";
 import { applyDagreLayout } from "../../utils/layout";
 import CustomNode from "../custom/node";
 import BackButton from "../custom/button2";
+import Index from "../custom";
 
 type GraphProps = {
   repoPath: string;
@@ -159,7 +160,7 @@ function Graph({ repoPath, onBack, onError }: GraphProps) {
           >
             <Background color="#6a6a6a" bgColor="#363636"></Background>
             <Controls></Controls>
-            <MiniMap></MiniMap>
+            <Index></Index>
           </ReactFlow>
         </div>
       </div>
