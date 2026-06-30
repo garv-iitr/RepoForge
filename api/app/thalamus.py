@@ -1,12 +1,5 @@
 """
 thalamus.py — AI file summarization with SQLite cache.
-
-Changes from v1:
-- init_db() is separate; called once at startup via FastAPI lifespan, not per request.
-- _db() context manager: connection always closes, even on exceptions.
-- get_summary() returns a dict {summary, cached, error} instead of a prefixed string.
-  Frontend can now show a cache badge without parsing magic string prefixes.
-- INSERT OR REPLACE instead of INSERT to handle hash collisions gracefully.
 """
 
 import hashlib
@@ -24,9 +17,9 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 DB_PATH = "memories.db"
 
-MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024
+maxsize = 5 * 1024 * 1024
 
-SUPPORTED_EXTS = {
+limit = {
     ".py",
     ".js",
     ".jsx",
@@ -70,7 +63,7 @@ def hash(content: str) -> str:
     return hashlib.sha256(content.encode("utf-8")).hexdigest()
 
 
-def call_groq(content: str, filename: str) -> str:
+def ask(content: str, filename: str) -> str:
     prompt = (
         f"You are a code explainer inside a developer tool.\n"
         f"File: '{filename}'\n\n"
@@ -87,20 +80,20 @@ def call_groq(content: str, filename: str) -> str:
     return response.choices[0].message.content
 
 
-def get_summary(file_path: str) -> dict:
+def summarized(file_path: str) -> dict:
     path = Path(file_path)
 
     if not path.exists() or not path.is_file():
         return {"summary": None, "cached": False, "error": "File not found"}
 
-    if path.suffix not in SUPPORTED_EXTS:
+    if path.suffix not in limit:
         return {
             "summary": None,
             "cached": False,
             "error": f"Unsupported type: {path.suffix}",
         }
 
-    if path.stat().st_size > MAX_FILE_SIZE_BYTES:
+    if path.stat().st_size > maxsize:
         return {"summary": None, "cached": False, "error": "File exceeds 5 MB limit"}
 
     try:
@@ -119,9 +112,9 @@ def get_summary(file_path: str) -> dict:
         return {"summary": row["summary"], "cached": True, "error": None}
 
     try:
-        summary = call_groq(content, path.name)
+        summary = ask(content, path.name)
     except Exception as exc:
-        return {"summary": None, "cached": False, "error": f"Gemini error: {exc}"}
+        return {"summary": None, "cached": False, "error": f"Groq error: {exc}"}
 
     with db() as conn:
         conn.execute(

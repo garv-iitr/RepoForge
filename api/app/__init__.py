@@ -1,2 +1,2 @@
-from .senses import chaanbin
-from .thalamus import get_summary
+from .senses import traversed
+from .thalamus import summarized

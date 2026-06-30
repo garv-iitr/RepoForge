@@ -5,8 +5,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
-from app.senses import chaanbin
-from app.thalamus import get_summary, init_db
+from app.senses import traversed
+from app.thalamus import summarized, init_db
 
 
 @asynccontextmanager
@@ -47,12 +47,12 @@ def get_graph(request: ScanRequest):
         raise HTTPException(status_code=404, detail="Directory not found")
     if not path.is_dir():
         raise HTTPException(status_code=400, detail="Path is not a directory")
-    return chaanbin(str(path))
+    return traversed(str(path))
 
 
 @app.post("/api/summary")
-def summarize(request: SummaryRequest):
-    result = get_summary(request.file_path)
+def summary(request: SummaryRequest):
+    result = summarized(request.file_path)
     if result["error"]:
         raise HTTPException(status_code=400, detail=result["error"])
     return result

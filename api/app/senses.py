@@ -81,59 +81,59 @@ def get_deps(file_path: Path) -> set:
     except Exception:
         pass
 
-    cleaned_imports = set()
+    final = set()
     for imp in imports:
         base_name = imp.split("/")[-1].split(".")[0]
-        cleaned_imports.add(base_name)
+        final.add(base_name)
 
-    return cleaned_imports
+    return final
 
 
-def chaanbin(project_path: str):
-    root_dir = Path(project_path).resolve()
+def traversed(project: str):
+    root = Path(project).resolve()
 
-    if not root_dir.exists() or not root_dir.is_dir():
+    if not root.exists() or not root.is_dir():
         return {"nodes": [], "edges": []}
 
-    ignore_set = gign(root_dir)
+    ignored = gign(root)
     nodes = []
     edges = []
-    file_paths = []
+    files = []
 
-    for file_path in root_dir.rglob("*"):
-        if not file_path.is_file():
+    for file in root.rglob("*"):
+        if not file.is_file():
             continue
-        if file_path.suffix not in limit:
+        if file.suffix not in limit:
             continue
-        if any(part in ignore_set for part in file_path.parts):
+        if any(part in ignored for part in file.parts):
             continue
 
-        loc = lines_with_code(file_path)
-        deps = get_deps(file_path)
+        lwc = lines_with_code(file)
+        deps = get_deps(file)
 
-        node_id = str(file_path)
+        node_id = str(file)
         nodes.append(
             {
                 "id": node_id,
                 "position": {"x": 0, "y": 0},
                 "data": {
-                    "label": file_path.name,
-                    "loc": loc,
+                    "label": file.name,
+                    "loc": lwc,
                     "dependencies": list(deps),
                 },
             }
         )
-        file_paths.append(file_path)
+        files.append(file)
 
-    for source_file in file_paths:
-        source_id = str(source_file)
-        source_deps = get_deps(source_file)
+    for source in files:
+        source_id = str(source)
+        source_deps = get_deps(source)
 
         for dep in source_deps:
-            for target_file in file_paths:
-                target_id = str(target_file)
+            for target in files:
+                target_id = str(target)
 
-                if target_file.stem == dep and source_id != target_id:
+                if target.stem == dep and source_id != target_id:
                     edges.append(
                         {
                             "id": f"e-{target_id}-{source_id}",
