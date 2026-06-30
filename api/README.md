@@ -56,7 +56,7 @@ This project requires a `.env` file in the root of the `/api` directory.
 Create a `.env` file and add the following:
 
 ```env
-GEMINI_API_KEY="your_google_ai_studio_key_here"
+GROQ_API_KEY="your_groq_api_key_here"
 ```
 
 *(Note: A `.env.example` file is provided in the repository for quick setup).*
@@ -67,7 +67,7 @@ GEMINI_API_KEY="your_google_ai_studio_key_here"
 
 Scans a local repository and returns the nodes and edges required for React Flow.
 
-* **Endpoint:** `GET /api/graph`
+* **Endpoint:** `POST /api/graph`
 * **Query Parameters:**
   * `place` (string, required): The absolute path to the local repository.
 * **Example Request:** `GET http://localhost:8000/api/graph?place=C:/projects/RepoForge`
@@ -76,17 +76,37 @@ Scans a local repository and returns the nodes and edges required for React Flow
   ```json
   {
     "nodes": [
-      {"id": "app/app.py", "position": {"x": 0, "y": 0}, "data": {"label": "app.py", "loc": 45}}
-    ],
+      {
+          "id": "app/app.py",
+          "position": {
+            "x": 0,
+            "y": 0
+            },
+          "data": {
+            "label": "app.py",
+            "loc": 45,
+            "dependencies": [
+                "contextlib",
+                "app",
+                "fastapi",
+                "pathlib",
+                "pydantic"
+            ]
+          }
+        }
+      ],
     "edges": [
-      {"id": "e-app.py-parser.py", "source": "app/app.py", "target": "app/parser.py"}
+      {
+        "id": "e-app.py-parser.py",
+        "source": "app/app.py",
+        "target": "app/parser.py"}
     ]
   }
   ```
 
 ### 2. Generate File Summary (AI)
 
-Uses Google Gemini to explain the purpose of a specific file.
+Uses Groq to explain the purpose of a specific file.
 
 * **Endpoint:** `POST /api/summary`
 * **Body:** `{"file_path": "string"}`
