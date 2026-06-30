@@ -7,23 +7,23 @@ import ast
 import re
 from pathlib import Path
 
-SUPPORTED_EXTS = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".cpp", ".c", ".h"}
+limit = {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".cpp", ".c", ".h"}
 
-REGEX_PATTERNS = {
+patterns = {
     "js_ts_import": r"import\s+.*?\s+from\s+['\"]([^'\"]+)['\"]",
     "js_ts_require": r"require\(['\"]([^'\"]+)['\"]\)",
-    "java_import": r"import\s+([\w\.]+);",
-    "cpp_include": r'#include\s*[<"]([^>"]+)[>"]',
+    "java": r"import\s+([\w\.]+);",
+    "cpp": r'#include\s*[<"]([^>"]+)[>"]',
 }
 
 
-def parse_gitignore(root_dir: Path) -> set:
-    gitignore_path = root_dir / ".gitignore"
+def gign(root: Path) -> set:
+    path = root / ".gitignore"
     ignored = {".git", "venv", ".venv", "__pycache__", "node_modules", "build", "dist"}
 
-    if gitignore_path.exists() and gitignore_path.is_file():
+    if path.exists() and path.is_file():
         try:
-            with open(gitignore_path, "r", encoding="utf-8") as f:
+            with open(path, "r", encoding="utf-8") as f:
                 for line in f:
                     clean_line = line.strip()
                     if clean_line and not clean_line.startswith("#"):
@@ -34,7 +34,7 @@ def parse_gitignore(root_dir: Path) -> set:
     return ignored
 
 
-def count_loc(file_path: Path) -> int:
+def lines_with_code(file_path: Path) -> int:
     loc = 0
     try:
         with open(file_path, "r", encoding="utf-8") as f:
@@ -46,7 +46,7 @@ def count_loc(file_path: Path) -> int:
     return loc
 
 
-def extract_dependencies(file_path: Path) -> set:
+def get_deps(file_path: Path) -> set:
     imports = set()
     ext = file_path.suffix
 
@@ -59,23 +59,23 @@ def extract_dependencies(file_path: Path) -> set:
                 for node in ast.walk(tree):
                     if isinstance(node, ast.Import):
                         for alias in node.names:
-                            imports.add(alias.name.split(".")[0])
+                            imports.add(alias.name.split(".")[-1])
                     elif isinstance(node, ast.ImportFrom):
                         if node.module:
-                            imports.add(node.module.split(".")[0])
+                            imports.add(node.module.split(".")[-1])
 
             elif ext in {".js", ".jsx", ".ts", ".tsx"}:
-                for match in re.findall(REGEX_PATTERNS["js_ts_import"], content):
+                for match in re.findall(patterns["js_ts_import"], content):
                     imports.add(match)
-                for match in re.findall(REGEX_PATTERNS["js_ts_require"], content):
+                for match in re.findall(patterns["js_ts_require"], content):
                     imports.add(match)
 
             elif ext == ".java":
-                for match in re.findall(REGEX_PATTERNS["java_import"], content):
+                for match in re.findall(patterns["java_import"], content):
                     imports.add(match)
 
             elif ext in {".cpp", ".c", ".h"}:
-                for match in re.findall(REGEX_PATTERNS["cpp_include"], content):
+                for match in re.findall(patterns["cpp_include"], content):
                     imports.add(match)
 
     except Exception:
@@ -95,7 +95,7 @@ def chaanbin(project_path: str):
     if not root_dir.exists() or not root_dir.is_dir():
         return {"nodes": [], "edges": []}
 
-    ignore_set = parse_gitignore(root_dir)
+    ignore_set = gign(root_dir)
     nodes = []
     edges = []
     file_paths = []
@@ -103,13 +103,13 @@ def chaanbin(project_path: str):
     for file_path in root_dir.rglob("*"):
         if not file_path.is_file():
             continue
-        if file_path.suffix not in SUPPORTED_EXTS:
+        if file_path.suffix not in limit:
             continue
         if any(part in ignore_set for part in file_path.parts):
             continue
 
-        loc = count_loc(file_path)
-        deps = extract_dependencies(file_path)
+        loc = lines_with_code(file_path)
+        deps = get_deps(file_path)
 
         node_id = str(file_path)
         nodes.append(
@@ -127,7 +127,7 @@ def chaanbin(project_path: str):
 
     for source_file in file_paths:
         source_id = str(source_file)
-        source_deps = extract_dependencies(source_file)
+        source_deps = get_deps(source_file)
 
         for dep in source_deps:
             for target_file in file_paths:
