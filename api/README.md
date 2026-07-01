@@ -45,7 +45,7 @@ Open your terminal inside the project folder and run:
 ## Running the server
 
 Start the local server with hot-reloading enabled:
-`uvicorn app.app:app --reload`
+`uvicorn app.mind:app --reload`
 
 The server will be available at: `http://127.0.0.1:8000`
 
